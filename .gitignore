@@ -1,0 +1,15 @@
+
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+test.py
+.vscode
+
+models/hand_landmarker.task
+
+*.log
+.DS_Store
+Thumbs.db

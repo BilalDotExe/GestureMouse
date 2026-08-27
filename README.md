@@ -1,61 +1,80 @@
-# Hand Gesture Finger Counter
+# GestureMouse
 
-A real-time hand-tracking demo that uses your webcam to detect hands, draw the hand skeleton, and count how many fingers are raised on each hand.
+This is a small hobby project i made that uses your webcam to control the mouse with hand gestures. It tracks one hand in real time with MediaPipe, moves the cursor based on hand position, and performs mouse actions from simple pinch gestures.
 
-## Features
+## Description
 
-- Live webcam feed with hand landmark detection (up to 2 hands at once)
-- Skeleton overlay showing all 21 landmarks per hand, connected by lines
-- Per-hand finger count, displayed next to the wrist
-- Left/right hand labeling (corrected for the mirrored webcam view)
-- Landmark ID labels on fingertips for debugging
+The app opens a webcam feed, detects your hand landmarks, smooths the tracking data, and maps that movement to your desktop cursor. It also shows a visual overlay so you can see the detected hand skeleton while using it.
 
-## Tech Stack
+Current gesture support:
 
-- **OpenCV** — webcam capture, drawing, and display
-- **MediaPipe Tasks (Hand Landmarker)** — hand detection and landmark tracking, running in live-stream/async mode
+- Thumb + index finger pinch: left click
+- Two quick thumb + index pinches: double click
+- Thumb + middle finger pinch: right click
+- Hold thumb + index pinch briefly: click and drag
 
-## Requirements
+## Prerequisites
 
-- Python 3.9+
+Before setting it up, make sure you have:
+
+- Python 3.10 or newer
 - A webcam
-- The MediaPipe hand landmark model file
+- A Windows desktop session with mouse access
+- The MediaPipe hand model file saved as `models/hand_landmarker.task`
 
 ## Setup
 
-Install dependencies:
+1. Create a virtual environment:
 
-```bash
-pip install opencv-python mediapipe
+```powershell
+py -m venv venv
 ```
 
-Download the hand landmark model and place it at `models/hand_landmarker.task`:
+2. Activate it:
 
-```bash
-mkdir -p models
-curl -L -o models/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
-## Usage
+3. Install dependencies:
 
-Run the script:
+```powershell
+pip install -r requirements.txt
+```
 
-```bash
+4. Download the MediaPipe hand landmark model:
+
+```powershell
+New-Item -ItemType Directory -Force models
+Invoke-WebRequest `
+  -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" `
+  -OutFile "models/hand_landmarker.task"
+```
+
+## How To Run
+
+Start the program with:
+
+```powershell
 python main.py
 ```
 
-A window titled "Hand Detection" will open showing your webcam feed with hand tracking overlaid. Press **Q** to quit.
+This opens a window named `Gesture Mouse` and starts webcam-based hand tracking.
 
-## How It Works
+## How To Use
 
-1. Each frame is flipped horizontally for a natural mirror view and converted into a MediaPipe `Image`.
-2. The frame is sent to the `HandLandmarker` asynchronously (`detect_async`), with results delivered via a callback into `latest_result`.
-3. For each detected hand, the script draws the connections and landmark points, then checks whether each fingertip landmark sits above its corresponding joint landmark (lower `y` = higher on screen) to determine if that finger is raised.
-4. The thumb is handled separately since it moves sideways rather than up/down, using the hand's left/right label to pick the correct direction.
-5. The total raised-finger count is displayed near the wrist for each hand.
+- Move: move your hand to move the cursor
+- Click: pinch your thumb and index finger, then release
+- Double click: do two quick thumb+index pinches
+- Right click: pinch your thumb and middle finger
+- Drag: hold the thumb+index pinch for a moment, move your hand, then release
+
+Keyboard controls:
+
+- Press `V` to toggle the camera view
+- Press `Q` to quit
 
 ## Notes
 
-- Detection confidence thresholds (`min_hand_detection_confidence`, `min_hand_presence_confidence`, `min_tracking_confidence`) can be tuned in the `HandLandmarkerOptions` block if tracking feels too jumpy or unresponsive.
-- Resolution is set to 1200x720 by default via `cap.set(...)`; adjust if your webcam doesn't support it.
-- There's a little extra logic tucked into the finger-detection loop that goes beyond just counting. We won't spoil it — but you may want to think twice before casually flashing certain hand gestures at your webcam while this is running. Consider yourself warned. 👀
+- The app currently uses `cv2.VideoCapture(1)` in [main.py](/C:/Users/bilal/Desktop/hand%20mouse/main.py:37). If your webcam does not open, change it to `cv2.VideoCapture(0)`.
+- Tracking sensitivity, smoothing, click timing, and cursor mapping can be adjusted in [config.py](/C:/Users/bilal/Desktop/hand%20mouse/config.py:1).
