@@ -4,8 +4,8 @@ import mediapipe as mp
 import time
 import numpy as np
 from hud import draw_skeleton, draw_finger_ids, draw_hand_label
-from cursor import move_cursor
-from gestures import clicks
+from cursor import move_cursor, release_cursor
+from gestures import clicks, release_all
 from LMsmoother import reset_smoothing, smooth_landmarks
 
 latest_result = None
@@ -110,6 +110,8 @@ try:
                 clicks(hand)
         else:
             reset_smoothing()
+            release_cursor()
+            release_all()
 
         # toggleable camera
         base_layer = camera_layer if show_camera else background_layer
